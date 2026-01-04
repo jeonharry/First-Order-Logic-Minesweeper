@@ -61,14 +61,6 @@ def prolog_solver(game):
             time.sleep(3)
             break
 
-        # بررسی پیشرفت
-        current_progress = game._revealed_count + game._flags_placed
-        if current_progress == last_progress:
-            no_progress_count += 1
-        else:
-            no_progress_count = 0
-            last_progress = current_progress
-
         safe_cells = set(Safes(NR, NC))
         safe_count = len(safe_cells)
         for (r1, c1) in safe_cells:
@@ -105,28 +97,26 @@ def prolog_solver(game):
 
         # اگر هیچ حرکت منطقی نداریم
         if safe_count == 0 and mine_count == 0:
-            if no_progress_count > 5:
-                print("\n  هیچ حرکت منطقی قطعی وجود ندارد!")
-                print("در اینجا نیاز به حدس زدن است...")
-                # می‌توانیم یک استراتژی حدس زدن اضافه کنیم
-                hidden_cells = list(NotRevealed(R, C))
+            print("\n  هیچ حرکت منطقی قطعی وجود ندارد!")
+            print("در اینجا نیاز به حدس زدن است...")
+            # می‌توانیم یک استراتژی حدس زدن اضافه کنیم
+            hidden_cells = list(NotRevealed(R, C))
 
-                if hidden_cells:
-                    import random
-                    guess_r, guess_c = random.choice(hidden_cells)
-                    print(f"حدس زدن روی ({guess_r}, {guess_c})...")
-                    clue = game.reveal(guess_r, guess_c)
-                    +Revealed(guess_r, guess_c)
-                    +Clue(guess_r, guess_c, clue)
-                    -NoRev(guess_r, guess_c)
-                    for nr, nc in Neighbor(guess_r, guess_c, NR, NC):
-                        unrev_count = Unrevealed_Count(nr, nc, Z)
-                        -Unrevealed_Count(nr, nc, unrev_count[0][0])
-                        +Unrevealed_Count(nr, nc, unrev_count[0][0] - 1)
-                    time.sleep(0.2)
-                else:
-                    break
-            continue
+            if hidden_cells:
+                import random
+                guess_r, guess_c = random.choice(hidden_cells)
+                print(f"حدس زدن روی ({guess_r}, {guess_c})...")
+                clue = game.reveal(guess_r, guess_c)
+                +Revealed(guess_r, guess_c)
+                +Clue(guess_r, guess_c, clue)
+                -NoRev(guess_r, guess_c)
+                for nr, nc in Neighbor(guess_r, guess_c, NR, NC):
+                    unrev_count = Unrevealed_Count(nr, nc, Z)
+                    -Unrevealed_Count(nr, nc, unrev_count[0][0])
+                    +Unrevealed_Count(nr, nc, unrev_count[0][0] - 1)
+                time.sleep(0.2)
+            else:
+                break
 
         game.render()
 
